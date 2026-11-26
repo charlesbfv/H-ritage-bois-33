@@ -46,6 +46,9 @@ export default function MentionsLegales() {
               <p className="pt-2">
                 Directeur de la publication : le représentant légal de Héritage Bois 33.
               </p>
+              <p>
+                Assurance responsabilité civile professionnelle souscrite auprès d'AXA.
+              </p>
             </div>
           </div>
 
