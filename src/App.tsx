@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -10,8 +10,9 @@ import Contact from './pages/Contact';
 import MentionsLegales from './pages/MentionsLegales';
 import Admin from './pages/Admin';
 import LocalPage from './pages/LocalPage';
-import ServiceSaturateur from './pages/ServiceSaturateur';
+import ServiceDegriseur from './pages/ServiceDegriseur';
 import ZonesGironde from './pages/ZonesGironde';
+import NotFound from './pages/NotFound';
 import { localPages } from './content/localPages';
 
 function ScrollToTop() {
@@ -48,9 +49,9 @@ function App() {
                   element={<LocalPage slug={p.slug} />}
                 />
               ))}
-            <Route path="/application-saturateur-terrasse-bois" element={<ServiceSaturateur />} />
+            <Route path="/application-degriseur-terrasse-bois" element={<ServiceDegriseur />} />
             <Route path="/nettoyage-terrasse-bois-gironde" element={<ZonesGironde />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />

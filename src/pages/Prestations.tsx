@@ -6,13 +6,43 @@ import { CheckIcon, DropletIcon, ShieldIcon, SlidersIcon, SparkleIcon } from '..
 
 const iconFor = { droplet: DropletIcon, sparkle: SparkleIcon, shield: ShieldIcon };
 
+const faq = [
+  {
+    q: "Combien coûte un nettoyage de terrasse en bois ?",
+    a: "Le prix dépend du niveau de propreté initial du bois, de l'essence et de la surface à traiter. Chaque devis est établi sur mesure après évaluation de votre terrasse — contactez-nous pour un chiffrage gratuit et sans engagement.",
+  },
+  {
+    q: 'Quelle est la différence entre les 3 formules ?',
+    a: "Le nettoyage simple à eau enlève poussières et saletés superficielles. Le nettoyage avec produits traite en profondeur les bois sales ou tachés. La troisième formule ajoute l'application d'un dégriseur pour retrouver l'aspect d'origine du bois, même grisé.",
+  },
+  {
+    q: 'À quelle fréquence faut-il nettoyer sa terrasse en bois ?',
+    a: "En général une à deux fois par an suffit, idéalement au printemps avant la saison d'utilisation. Une terrasse très ombragée, proche de la mer ou de végétation peut nécessiter un entretien plus fréquent.",
+  },
+  {
+    q: "Intervenez-vous sur toutes les essences de bois ?",
+    a: "Oui : pin traité autoclave, bois exotiques (ipé, teck, cumaru), bois composite... nous adaptons le produit et la méthode à chaque essence pour ne pas l'abîmer.",
+  },
+];
+
 export default function Prestations() {
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  };
+
   return (
     <div>
       <Seo
         title="Prestations de nettoyage et entretien de terrasse bois | Héritage Bois 33"
         description="Nettoyage simple, nettoyage en profondeur, application de dégriseur : découvrez nos 3 formules d'entretien de terrasse en bois adaptées à votre essence de bois, dans toute la Gironde."
       />
+      <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       <section className="bg-white/40 py-16">
         <div className="mx-auto max-w-4xl px-5 text-center">
           <h1 className="text-4xl font-semibold md:text-5xl">Nos prestations</h1>
@@ -55,7 +85,7 @@ export default function Prestations() {
                   </ul>
                   {p.icon === 'shield' && (
                     <Link
-                      to="/application-saturateur-terrasse-bois"
+                      to="/application-degriseur-terrasse-bois"
                       className="mt-4 inline-block text-sm font-semibold text-forest hover:underline"
                     >
                       En savoir plus sur l'application du dégriseur →
@@ -93,6 +123,18 @@ export default function Prestations() {
                 terrasse.
               </p>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-12">
+          <h2 className="text-center text-2xl font-semibold">Questions fréquentes</h2>
+          <div className="mt-8 space-y-4">
+            {faq.map((item) => (
+              <div key={item.q} className="rounded-2xl border border-stone/15 bg-white p-6 shadow-sm">
+                <h3 className="text-base font-semibold text-wood">{item.q}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink/75">{item.a}</p>
+              </div>
+            ))}
           </div>
         </div>
 

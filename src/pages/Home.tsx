@@ -126,7 +126,7 @@ export default function Home() {
         </div>
         <p className="mt-6 text-center text-sm text-stone">
           Vous cherchez à faire{' '}
-          <Link to="/application-saturateur-terrasse-bois" className="text-forest hover:underline">
+          <Link to="/application-degriseur-terrasse-bois" className="text-forest hover:underline">
             appliquer un dégriseur
           </Link>{' '}
           sur votre terrasse&nbsp;?

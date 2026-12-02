@@ -4,11 +4,11 @@ import BeforeAfter from '../components/BeforeAfter';
 import { homePairs } from '../content/images';
 import { CheckIcon, PhoneIcon, ShieldIcon, SparkleIcon } from '../components/icons';
 
-export default function ServiceSaturateur() {
+export default function ServiceDegriseur() {
   return (
     <div>
       <Seo
-        title="Application de dégriseur et saturateur sur terrasse bois | Héritage Bois 33"
+        title="Application de dégriseur sur terrasse en bois | Héritage Bois 33"
         description="Redonnez à votre terrasse en bois son aspect d'origine grâce à l'application d'un dégriseur. Traitement complet dans toute la Gironde. Devis gratuit."
       />
 

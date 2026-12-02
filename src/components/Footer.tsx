@@ -21,9 +21,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-mont text-sm font-semibold uppercase tracking-wide text-gold">
+          <p className="font-mont text-sm font-semibold uppercase tracking-wide text-gold">
             Navigation
-          </h3>
+          </p>
           <ul className="mt-4 space-y-2 text-sm text-beige/80">
             <li><Link to="/" className="hover:text-gold">Accueil</Link></li>
             <li><Link to="/prestations" className="hover:text-gold">Prestations</Link></li>
@@ -33,9 +33,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-mont text-sm font-semibold uppercase tracking-wide text-gold">
+          <p className="font-mont text-sm font-semibold uppercase tracking-wide text-gold">
             Zones desservies
-          </h3>
+          </p>
           <ul className="mt-4 space-y-2 text-sm text-beige/80">
             {localPages.map((p) => (
               <li key={p.slug}>
@@ -53,9 +53,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-mont text-sm font-semibold uppercase tracking-wide text-gold">
+          <p className="font-mont text-sm font-semibold uppercase tracking-wide text-gold">
             Contact
-          </h3>
+          </p>
           <ul className="mt-4 space-y-3 text-sm text-beige/80">
             <li className="flex items-center gap-2">
               <PhoneIcon className="h-4 w-4 shrink-0 text-gold" />
