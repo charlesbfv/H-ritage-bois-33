@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "postinstall": "node -e \"if(!process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD){require('child_process').execSync('npx playwright install chromium',{stdio:'inherit'})}\"",
     "prebuild": "node scripts/generate-seo-files.mjs",
-    "build": "tsc -b && vite build",
-    "postbuild": "node scripts/prerender.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr",
+    "postbuild": "node scripts/prerender.mjs && rm -rf dist-ssr",
     "lint": "oxlint",
     "preview": "vite preview"
   },
@@ -27,7 +26,6 @@
     "@vitejs/plugin-react": "^6.0.4",
     "autoprefixer": "^10.5.4",
     "oxlint": "^1.75.0",
-    "playwright": "^1.65.2",
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",

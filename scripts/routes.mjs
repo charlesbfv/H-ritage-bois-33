@@ -1,6 +1,7 @@
 import { localPages } from '../src/content/localPages.ts';
+import { CANONICAL_ORIGIN } from '../src/lib/seo-config.ts';
 
-export const CANONICAL_ORIGIN = 'https://www.xn--hritage-bois-33-bnb.fr';
+export { CANONICAL_ORIGIN };
 
 // Routes à pré-rendre et/ou lister dans le sitemap.
 // noindex: n'apparaît pas dans sitemap.xml ; prerender: toujours généré en HTML statique.

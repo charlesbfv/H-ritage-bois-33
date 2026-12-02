@@ -1,62 +1,54 @@
-import { preview } from 'vite';
-import { chromium } from 'playwright';
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { routes, CANONICAL_ORIGIN } from './routes.mjs';
+import { routes } from './routes.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const distDir = join(root, 'dist');
 
-// Dans ce sandbox de dev, Chromium est déjà installé à cet emplacement fixe
-// (PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 empêche le téléchargement normal de Playwright).
-// Ailleurs (Vercel, poste local), Playwright télécharge et résout son propre
-// Chromium automatiquement : on laisse alors `executablePath` undefined.
-const SANDBOX_CHROMIUM = '/opt/pw-browsers/chromium';
-const executablePath = existsSync(SANDBOX_CHROMIUM) ? SANDBOX_CHROMIUM : undefined;
+// React 19 remonte automatiquement <title>/<meta>/<link> (et les <link
+// rel="preload"> qu'il génère pour les <img>) en tête de la sortie de
+// renderToString, avant tout le reste du balisage. On sépare donc le
+// début de la chaîne (ces balises) du reste (le vrai contenu de la page).
+const LEADING_HEAD_TAGS =
+  /^(?:\s*(?:<title>.*?<\/title>|<meta[^>]*\/?>|<link[^>]*\/?>))+/s;
+
+function splitHead(html) {
+  const match = html.match(LEADING_HEAD_TAGS);
+  if (!match) return { head: '', body: html };
+  return { head: match[0], body: html.slice(match[0].length) };
+}
 
 async function main() {
-  const server = await preview({ root, preview: { port: 4321, strictPort: true } });
-  const base = 'http://localhost:4321';
+  const { render } = await import(join(root, 'dist-ssr', 'entry-server.js'));
+  // Le template contient déjà un <title> et un <meta name="description"> génériques
+  // (utiles tant que le JS n'a pas tourné) : on les retire avant d'injecter ceux,
+  // propres à chaque route, renvoyés par le rendu React.
+  const template = readFileSync(join(root, 'dist', 'index.html'), 'utf-8')
+    .replace(/<title>.*?<\/title>/s, '')
+    .replace(/<meta\s+name="description"[^>]*>/, '');
 
-  const browser = await chromium.launch({
-    executablePath,
-    args: ['--no-sandbox'],
-  });
-  const page = await browser.newPage();
+  for (const route of [...routes, { path: '/cette-page-nexiste-pas-404' }]) {
+    const rendered = render(route.path);
+    const { head, body } = splitHead(rendered);
 
-  for (const route of routes) {
-    const url = `${base}${route.path}`;
-    await page.goto(url, { waitUntil: 'networkidle' });
-    // Laisse le temps à notre composant Seo (useEffect) de poser title/meta/h1.
-    await page.waitForSelector('h1', { timeout: 5000 }).catch(() => {});
-    await page.waitForTimeout(150);
+    let page = template.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+    page = page.replace('</head>', `${head}</head>`);
 
-    let html = await page.content();
-    // Le canonical posé côté client pointe vers localhost pendant le pré-rendu : on corrige.
-    html = html.replaceAll(base, CANONICAL_ORIGIN);
+    const isNotFound = route.path === '/cette-page-nexiste-pas-404';
+    if (isNotFound) {
+      writeFileSync(join(distDir, '404.html'), page);
+      console.log('[prerender] 404 -> dist/404.html');
+      continue;
+    }
 
     const outDir =
       route.path === '/' ? distDir : join(distDir, route.path.replace(/^\//, ''));
     mkdirSync(outDir, { recursive: true });
-    writeFileSync(join(outDir, 'index.html'), html);
-
+    writeFileSync(join(outDir, 'index.html'), page);
     console.log(`[prerender] ${route.path} -> ${outDir.replace(root + '/', '')}/index.html`);
   }
-
-  // Page 404 statique (convention Vercel : 404.html à la racine de l'output).
-  const notFoundUrl = `${base}/cette-page-nexiste-pas-404`;
-  await page.goto(notFoundUrl, { waitUntil: 'networkidle' });
-  await page.waitForSelector('h1', { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(150);
-  let notFoundHtml = await page.content();
-  notFoundHtml = notFoundHtml.replaceAll(base, CANONICAL_ORIGIN);
-  writeFileSync(join(distDir, '404.html'), notFoundHtml);
-  console.log('[prerender] 404 -> dist/404.html');
-
-  await browser.close();
-  await server.close();
 }
 
 main().catch((err) => {
